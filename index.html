@@ -32,14 +32,21 @@
     left: 0;
   }
   #catImg { height:120px; image-rendering:pixelated; display:block; margin:0 auto; }
+  #room { position:relative; width:288px; height:288px; margin:0 auto; overflow:hidden;
+        background:url("art/cat-room-background.png") center / cover; image-rendering:pixelated; }
+  #room #cat { position:absolute; bottom:0px; left:90px; width:120px; z-index:2; }
+  .decor { position:absolute; z-index:1; pointer-events:none; image-rendering:pixelated; }
 </style>
 </head>
 <body>
-    <h1>Let's Write!</h1>
-  <div id="cat"><div id="face"><img id="catImg" src="art/cat-walk.gif" alt="cat"></div><div id="hat"></div></div>
+  <h1>Let's Write!</h1>
+  <div id="room">
+    <div id="cat"><div id="face"><img id="catImg" src="art/cat-walk.gif" alt="cat"></div><div id="hat"></div></div>
+  </div>
   <p id="stats"></p>
   <textarea id="text" placeholder="Write anything..."></textarea>
   <div id="shop"></div>
+  <div id="decorShop"></div>
   <button id="music">🎵 Music on/off</button>
   <button id="newPage">📄 New page (clears text)</button>
 
@@ -70,7 +77,52 @@ const hatIcon = (hat, size) => hat.img
   ? `<img src="${hat.img}" alt="${hat.id}" style="height:${120}px; image-rendering:pixelated; vertical-align:middle;">`
   : hat.icon;
 
+// x and y are the starting spot, h is the height on screen
+const DECOR = [
+  { id:"couch",   img:"art/couch.png",   cost:30, x:0,  y:0, h:288 },
+  { id:"plant", img:"art/alive-plant.png", cost:60, x:0, y:0, h:288 },
+  { id:"dresser", img:"art/cat-room-dresser.png", cost:40, x:0, y:0, h:288 },
+  { id:"picture", img:"art/picture.png", cost:40, x:0, y:0, h:288 }
+];
+save.decor = save.decor || {};
+
+
+
+const decorImgs = {};
+DECOR.forEach(item => {
+  const img = document.createElement("img");
+  img.src = item.img;
+  img.className = "decor";
+  img.style.height = item.h + "px";
+  img.draggable = false;
+  $("room").appendChild(img);
+  decorImgs[item.id] = img;
+});
+
+function renderDecor() {
+  $("decorShop").innerHTML = "";
+  DECOR.forEach(item => {
+    const spot = save.decor[item.id]; // exists once bought
+    const img = decorImgs[item.id];
+    img.style.display = spot && spot.shown ? "" : "none";
+    img.style.left = item.x + "px";
+    img.style.top = item.y + "px";
+
+    const b = document.createElement("button");
+    b.textContent = !spot ? `${item.id} ${item.cost} 🧶`
+                  : spot.shown ? `Put away ${item.id}` : `Place ${item.id}`;
+    b.disabled = !spot && save.yarn < item.cost;
+    b.onclick = () => {
+      if (spot) spot.shown = !spot.shown;
+      else { save.yarn -= item.cost; save.decor[item.id] = { x:item.x, y:item.y, shown:true }; }
+      render();
+    };
+    $("decorShop").appendChild(b);
+  });
+}
+
 function render() {
+  renderDecor();
   localStorage.setItem("catWriter", JSON.stringify(save));
   $("stats").innerHTML = `${countWords(save.text)} words · ${save.yarn} <img src="art/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`;
   const worn = HATS.find(h => h.id === save.wearing);
