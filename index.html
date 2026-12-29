@@ -81,7 +81,7 @@ const hatIcon = (hat, size) => hat.img
 // x and y are the starting spot, h is the height on screen
 const DECOR = [
   { id:"couch",   img:"art/couch.png",   cost:30, x:0,  y:0, h:288 },
-  { id:"plant", img:"art/alive-plant.png", cost:60, x:0, y:0, h:288 },
+  { id:"plant", img:"art/dead-plant.png", aliveImg:"art/alive-plant.png", dryMinutes:5, cost:60, x:0, y:0, h:288 },
   { id:"dresser", img:"art/cat-room-dresser.png", cost:40, x:0, y:0, h:288 },
   { id:"picture", img:"art/picture.png", cost:40, x:0, y:0, h:288 }
 ];
@@ -119,6 +119,24 @@ function renderDecor() {
       render();
     };
     $("decorShop").appendChild(b);
+
+    if (item.aliveImg) {
+      const timeLeft = spot && spot.wateredAt
+        ? spot.wateredAt + item.dryMinutes * 60000 - Date.now()
+        : 0;
+
+      img.src = timeLeft > 0 ? item.aliveImg : item.img;
+      img.style.pointerEvents = "auto";   // let this one be clicked
+      img.style.cursor = "pointer";
+      img.onclick = () => {
+        spot.wateredAt = Date.now();
+        render();
+      };
+
+      // redraw when it's due to dry up
+      clearTimeout(item.timer);
+      if (timeLeft > 0) item.timer = setTimeout(render, timeLeft);
+    }
   });
 }
 
