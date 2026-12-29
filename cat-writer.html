@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Author Buddy</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#2b2638; color:#f4eee4;
+         max-width:700px; margin:20px auto; padding:0 16px; text-align:center; }
+  textarea { width:100%; height:300px; box-sizing:border-box; padding:16px;
+             font:18px/1.6 Georgia, serif; border-radius:12px; border:0;
+             background:#f8f3e9; color:#333; }
+  button { margin:4px; padding:8px 12px; border:0; border-radius:8px; cursor:pointer; }
+  button:disabled { opacity:.4; cursor:default; }
+  #cat { position:relative; height:165px; font-size:70px; line-height:1; padding-top:35px;}
+  #face { position:static; left:0; right:0; top:35px; }
+  #hat { position:absolute; left:0; right:0; top:0; font-size:45px; }
+  #hat img {
+    position: relative;
+    top: 35px;    /* bigger moves down, negative moves up */
+    left: 0px;    /* bigger moves right, negative moves left */
+  }   
+  #hat.onfloor {
+    top: auto;
+    bottom: 0;          /* bigger lifts it up */
+    left: 30%;         /* smaller moves it toward the cat */
+    right: auto;
+    transform: rotate(-15deg);   /* slight tilt, as if dropped */
+  }
+
+  #hat.onfloor img {
+    top: 0;             /* cancels the on-head nudge */
+    left: 0;
+  }
+  #catImg { height:120px; image-rendering:pixelated; display:block; margin:0 auto; }
+</style>
+</head>
+<body>
+    <h1>Let's Write!</h1>
+  <div id="cat"><div id="face"><img id="catImg" src="art/cat-walk.gif" alt="cat"></div><div id="hat"></div></div>
+  <p id="stats"></p>
+  <textarea id="text" placeholder="Write anything..."></textarea>
+  <div id="shop"></div>
+  <button id="music">🎵 Music on/off</button>
+  <button id="newPage">📄 New page (clears text)</button>
+
+  <h2>Want to save your work?</h2>
+  <div id="downloadSection">
+    <input id="filename" placeholder="File name (optional)">
+    <button id="download">Download .txt</button>
+  </div>
+
+<script>
+const HATS = [
+  { id:"bow",    icon:"🎀", img:"art/cat-bow.png", cost:50 },
+  { id:"tophat", icon:"🎩", img:"art/cat-tophat.png", cost:150 },
+  { id:"crown",  icon:"👑", img:"art/cat-crown.png", cost:400 }
+];
+const $ = id => document.getElementById(id);
+const save = JSON.parse(localStorage.getItem("catWriter")) ||
+  { text:"", best:0, yarn:0, owned:[], wearing:null };
+let napTimer;
+
+// Immediately repeated words don't count ("cat cat cat" = 1)
+function countWords(text) {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  return words.filter((w, i) => w !== words[i - 1]).length;
+}
+
+const hatIcon = (hat, size) => hat.img
+  ? `<img src="${hat.img}" alt="${hat.id}" style="height:${120}px; image-rendering:pixelated; vertical-align:middle;">`
+  : hat.icon;
+
+function render() {
+  localStorage.setItem("catWriter", JSON.stringify(save));
+  $("stats").innerHTML = `${countWords(save.text)} words · ${save.yarn} <img src="art/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`;
+  const worn = HATS.find(h => h.id === save.wearing);
+  $("hat").innerHTML = worn ? hatIcon(worn, 45) : "";
+  $("shop").innerHTML = "";
+  HATS.forEach(hat => {
+    const owned = save.owned.includes(hat.id);
+    const b = document.createElement("button");
+    b.innerHTML = owned ? `Wear ${hat.icon}` : `${hat.icon} ${hat.cost} <img src="art/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`;
+    b.disabled = !owned && save.yarn < hat.cost;
+    b.onclick = () => {
+      if (!owned) { save.yarn -= hat.cost; save.owned.push(hat.id); }
+      save.wearing = hat.id;
+      render();
+    };
+    $("shop").appendChild(b);
+  });
+}
+
+$("text").value = save.text;
+$("text").oninput = () => {
+  save.text = $("text").value;
+  // Only pay for progress past your best, so deleting costs nothing
+  const count = countWords(save.text);
+  if (count > save.best) { save.yarn += count - save.best; save.best = count; }
+  $("catImg").src = "art/cat-walk.gif";
+  $("hat").classList.remove("onfloor"); // awake: hat on
+  clearTimeout(napTimer);
+  napTimer = setTimeout(() => {
+    $("catImg").src = "art/cat-nap.gif";
+    $("hat").classList.add("onfloor");    // asleep: hat on floor
+  }, 5000);
+  render();
+};
+
+$("newPage").onclick = () => {
+  if (!confirm("Clear the page? Copy anything you want to keep first.")) return;
+  save.text = $("text").value = "";
+  save.best = 0;
+  render();
+};
+
+// Music: on by default, loops an audio file
+const song = new Audio("art/lofiBeat.mp3");
+song.loop = true;
+song.volume = 0.4; // 0 to 1
+let musicOn = localStorage.getItem("musicOn") !== "no";
+
+function startMusic() {
+  if (musicOn && song.paused) song.play().catch(() => {}); // ignore if blocked
+}
+startMusic();
+document.addEventListener("click", startMusic);
+document.addEventListener("keydown", startMusic);
+
+$("music").onclick = () => {
+  musicOn = !song.paused ? false : true;
+  localStorage.setItem("musicOn", musicOn ? "yes" : "no");
+  if (musicOn) startMusic();
+  else song.pause();
+};
+
+render();
+
+$("download").onclick = () => {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+  const name = $("filename").value.trim().replace(/[\\/:*?"<>|]/g, "-") || "my-writing";
+
+  const file = new Blob([save.text], { type: "text/plain" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = `${name}_${stamp}.txt`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+</script>
+</body>
+</html>
