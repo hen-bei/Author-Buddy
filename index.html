@@ -36,6 +36,11 @@
         background:url("art/cat-room-background.png") center / cover; image-rendering:pixelated; }
   #room #cat { position:absolute; bottom:0px; left:90px; width:120px; z-index:2; }
   .decor { position:absolute; z-index:1; pointer-events:none; image-rendering:pixelated; }
+  .menu { margin:8px auto; max-width:320px; background:#40384f; border-radius:8px; }
+  .menu summary { padding:10px; cursor:pointer; }
+  #shop, #decorShop { max-height:200px; overflow-y:auto; padding:4px; }
+  .shops { display:flex; gap:8px; justify-content:center; align-items:flex-start; max-width:600px; margin:8px auto; }
+  .shops .menu { flex:1; min-width:0; margin:0; }
 </style>
 </head>
 <body>
@@ -45,8 +50,17 @@
   </div>
   <p id="stats"></p>
   <textarea id="text" placeholder="Write anything..."></textarea>
-  <div id="shop"></div>
-  <div id="decorShop"></div>
+  <div class="shops">
+    <details class="menu">
+      <summary>🎀 Accessories</summary>
+      <div id="shop"></div>
+    </details>
+
+    <details class="menu">
+      <summary>🪴 Room decor</summary>
+      <div id="decorShop"></div>
+    </details>
+  </div>
   <button id="music">🎵 Music on/off</button>
   <button id="newPage">📄 New page (clears text)</button>
 
@@ -83,7 +97,12 @@ const DECOR = [
   { id:"couch",   img:"art/couch.png",   cost:30, x:0,  y:0, h:288 },
   { id:"plant", img:"art/dead-plant.png", aliveImg:"art/alive-plant.png", dryMinutes:5, cost:60, x:0, y:0, h:288 },
   { id:"dresser", img:"art/cat-room-dresser.png", cost:40, x:0, y:0, h:288 },
-  { id:"picture", img:"art/picture.png", cost:40, x:0, y:0, h:288 }
+  { id:"picture", img:"art/picture.png", cost:40, x:0, y:0, h:288 },
+  { id:"Brown Mouse", img:"art/mouse-one.png", cost:40, x:0, y:0, h:288 },
+  { id:"Gray Mouse", img:"art/mouse-two.png", cost:40, x:0, y:0, h:288 },
+  { id:"Purple Mouse", img:"art/mouse-three.png", cost:40, x:0, y:0, h:288 },
+  { id:"Green Mouse", img:"art/mouse-four.gif", cost:40, x:0, y:0, h:288 },
+
 ];
 save.decor = save.decor || {};
 
