@@ -1,0 +1,167 @@
+const HATS = [
+  { id:"bow",    icon:"🎀", img:"art/cat-bow.png", cost:50 },
+  { id:"tophat", icon:"🎩", img:"art/cat-tophat.png", cost:150 },
+  { id:"sprout", icon:"🌱", img:"art/sprout.png", cost:200 },
+  { id:"crown",  icon:"👑", img:"art/cat-crown.png", cost:400 }
+];
+const $ = id => document.getElementById(id);
+const save = JSON.parse(localStorage.getItem("catWriter")) ||
+  { text:"", best:0, yarn:0, owned:[], wearing:null };
+let napTimer;
+
+// Immediately repeated words don't count ("cat cat cat" = 1)
+function countWords(text) {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  return words.filter((w, i) => w !== words[i - 1]).length;
+}
+
+const hatIcon = (hat, size) => hat.img
+  ? `<img src="${hat.img}" alt="${hat.id}" style="height:${120}px; image-rendering:pixelated; vertical-align:middle;">`
+  : hat.icon;
+
+// x and y are the starting spot, h is the height on screen
+const DECOR = [
+  { id:"couch",   img:"art/couch.png",   cost:30, x:0,  y:0, h:288 },
+  { id:"plant", img:"art/dead-plant.png", aliveImg:"art/alive-plant.png", dryMinutes:5, cost:60, x:0, y:0, h:288 },
+  { id:"dresser", img:"art/cat-room-dresser.png", cost:40, x:0, y:0, h:288 },
+  { id:"Yarn Picture", img:"art/picture.png", cost:10, x:0, y:0, h:288 },
+  { id:"Plant Picture", img:"art/picture-two.png", cost:10, x:0, y:0, h:288 },
+  { id:"Mouse Picture", img:"art/picture-three.png", cost:10, x:0, y:0, h:288 },
+  { id:"Brown Mouse", img:"art/mouse-one.png", cost:40, x:0, y:0, h:288 },
+  { id:"Gray Mouse", img:"art/mouse-two.png", cost:40, x:0, y:0, h:288 },
+  { id:"Purple Mouse", img:"art/mouse-three.png", cost:40, x:0, y:0, h:288 },
+  { id:"Green Mouse", img:"art/mouse-four.gif", cost:40, x:0, y:0, h:288 },
+
+];
+save.decor = save.decor || {};
+
+const decorImgs = {};
+DECOR.forEach(item => {
+  const img = document.createElement("img");
+  img.src = item.img;
+  img.className = "decor";
+  img.style.height = item.h + "px";
+  img.draggable = false;
+  $("room").appendChild(img);
+  decorImgs[item.id] = img;
+});
+
+function renderDecor() {
+  $("decorShop").innerHTML = "";
+  DECOR.forEach(item => {
+    const spot = save.decor[item.id]; // exists once bought
+    const img = decorImgs[item.id];
+    img.style.display = spot && spot.shown ? "" : "none";
+    img.style.left = item.x + "px";
+    img.style.top = item.y + "px";
+
+    const b = document.createElement("button");
+    b.textContent = !spot ? `${item.id} ${item.cost} 🧶`
+                  : spot.shown ? `Put away ${item.id}` : `Place ${item.id}`;
+    b.disabled = !spot && save.yarn < item.cost;
+    b.onclick = () => {
+      if (spot) spot.shown = !spot.shown;
+      else { save.yarn -= item.cost; save.decor[item.id] = { x:item.x, y:item.y, shown:true }; }
+      render();
+    };
+    $("decorShop").appendChild(b);
+
+    if (item.aliveImg) {
+      const timeLeft = spot && spot.wateredAt
+        ? spot.wateredAt + item.dryMinutes * 60000 - Date.now()
+        : 0;
+
+      img.src = timeLeft > 0 ? item.aliveImg : item.img;
+      img.style.pointerEvents = "auto";   // let this one be clicked
+      img.style.cursor = "pointer";
+      img.onclick = () => {
+        spot.wateredAt = Date.now();
+        render();
+      };
+
+      // redraw when it's due to dry up
+      clearTimeout(item.timer);
+      if (timeLeft > 0) item.timer = setTimeout(render, timeLeft);
+    }
+  });
+}
+
+function render() {
+  renderDecor();
+  localStorage.setItem("catWriter", JSON.stringify(save));
+  $("stats").innerHTML = `${countWords(save.text)} words · ${save.yarn} <img src="art/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`;
+  const worn = HATS.find(h => h.id === save.wearing);
+  $("hat").innerHTML = worn ? hatIcon(worn, 45) : "";
+  $("shop").innerHTML = "";
+  HATS.forEach(hat => {
+    const owned = save.owned.includes(hat.id);
+    const b = document.createElement("button");
+    b.innerHTML = owned ? `Wear ${hat.icon}` : `${hat.icon} ${hat.cost} <img src="art/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`;
+    b.disabled = !owned && save.yarn < hat.cost;
+    b.onclick = () => {
+      if (!owned) { save.yarn -= hat.cost; save.owned.push(hat.id); }
+      save.wearing = hat.id;
+      render();
+    };
+    $("shop").appendChild(b);
+  });
+}
+
+$("text").value = save.text;
+$("text").oninput = () => {
+  save.text = $("text").value;
+  // Only pay for progress past your best, so deleting costs nothing
+  const count = countWords(save.text);
+  if (count > save.best) { save.yarn += count - save.best; save.best = count; }
+  $("catImg").src = "art/cat-walk.gif";
+  $("hat").classList.remove("onfloor"); // awake: hat on
+  clearTimeout(napTimer);
+  napTimer = setTimeout(() => {
+    $("catImg").src = "art/cat-nap.gif";
+    $("hat").classList.add("onfloor");    // asleep: hat on floor
+  }, 5000);
+  render();
+};
+
+$("newPage").onclick = () => {
+  if (!confirm("Clear the page? Copy anything you want to keep first.")) return;
+  save.text = $("text").value = "";
+  save.best = 0;
+  render();
+};
+
+// Music: on by default, loops an audio file
+const song = new Audio("art/lofiBeat.mp3");
+song.loop = true;
+song.volume = 0.4; // 0 to 1
+let musicOn = localStorage.getItem("musicOn") !== "no";
+
+function startMusic() {
+  if (musicOn && song.paused) song.play().catch(() => {}); // ignore if blocked
+}
+startMusic();
+document.addEventListener("click", startMusic);
+document.addEventListener("keydown", startMusic);
+
+$("music").onclick = () => {
+  musicOn = !song.paused ? false : true;
+  localStorage.setItem("musicOn", musicOn ? "yes" : "no");
+  if (musicOn) startMusic();
+  else song.pause();
+};
+
+render();
+
+$("download").onclick = () => {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+  const name = $("filename").value.trim().replace(/[\\/:*?"<>|]/g, "-") || "my-writing";
+
+  const file = new Blob([save.text], { type: "text/plain" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = `${name}_${stamp}.txt`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+};

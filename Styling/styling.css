@@ -1,0 +1,37 @@
+body { font-family: system-ui, sans-serif; background:#2b2638; color:#f4eee4;
+         max-width:700px; margin:20px auto; padding:0 16px; text-align:center; }
+textarea { width:100%; height:300px; box-sizing:border-box; padding:16px;
+            font:18px/1.6 Georgia, serif; border-radius:12px; border:0;
+            background:#f8f3e9; color:#333; }
+button { margin:4px; padding:8px 12px; border:0; border-radius:8px; cursor:pointer; }
+button:disabled { opacity:.4; cursor:default; }
+#cat { position:relative; height:165px; font-size:70px; line-height:1; padding-top:35px;}
+#face { position:static; left:0; right:0; top:35px; }
+#hat { position:absolute; left:0; right:0; top:0; font-size:45px; }
+#hat img {
+position: relative;
+top: 35px;    /* bigger moves down, negative moves up */
+left: 0px;    /* bigger moves right, negative moves left */
+}   
+#hat.onfloor {
+top: auto;
+bottom: 0;          /* bigger lifts it up */
+left: 30%;         /* smaller moves it toward the cat */
+right: auto;
+transform: rotate(-15deg);   /* slight tilt, as if dropped */
+}
+
+#hat.onfloor img {
+top: 0;             /* cancels the on-head nudge */
+left: 0;
+}
+#catImg { height:120px; image-rendering:pixelated; display:block; margin:0 auto; }
+#room { position:relative; width:288px; height:288px; margin:0 auto; overflow:hidden;
+    background:url("../art/cat-room-background.png") center / cover; image-rendering:pixelated; }
+#room #cat { position:absolute; bottom:0px; left:90px; width:120px; z-index:2; }
+.decor { position:absolute; z-index:1; pointer-events:none; image-rendering:pixelated; }
+.menu { margin:8px auto; max-width:320px; background:#40384f; border-radius:8px; }
+.menu summary { padding:10px; cursor:pointer; }
+#shop, #decorShop { max-height:200px; overflow-y:auto; padding:4px; }
+.shops { display:flex; gap:8px; justify-content:center; align-items:flex-start; max-width:600px; margin:8px auto; }
+.shops .menu { flex:1; min-width:0; margin:0; }
