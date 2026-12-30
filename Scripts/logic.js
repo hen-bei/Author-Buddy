@@ -22,17 +22,18 @@ const hatIcon = (hat, size) => hat.img
 
 // x and y are the starting spot, h is the height on screen
 const DECOR = [
-  { id:"couch",   img:"art/big-room-couch.png",   cost:30, x:0,  y:0, h:288 },
-  { id:"plant", img:"art/big-room-dead-plant.png", aliveImg:"art/big-room-alive-plant.png", dryMinutes:5, cost:60, x:0, y:0, h:288 },
-  { id:"dresser", img:"art/big-room-dresser.png", cost:40, x:0, y:0, h:288 },
+  { id:"Couch",   img:"art/big-room-couch.png",   cost:30, x:0,  y:0, h:288 },
+  { id:"Plant", img:"art/big-room-dead-plant.png", aliveImg:"art/big-room-alive-plant.png", requires:"Dresser", dryMinutes:5, cost:60, x:0, y:0, h:288 },
+  { id:"Dresser", img:"art/big-room-dresser.png", cost:40, x:0, y:0, h:288 },
   { id:"Yarn Picture", img:"art/big-room-yarn-pic.png", cost:10, x:0, y:0, h:288 },
   { id:"Plant Picture", img:"art/big-room-plant-pic.png", cost:10, x:0, y:0, h:288 },
   { id:"Mouse Picture", img:"art/big-room-mouse-pic.png", cost:10, x:0, y:0, h:288 },
-  { id:"Brown Mouse", img:"art/big-room-brown-mouse.png", cost:40, x:0, y:0, h:288 },
-  { id:"Gray Mouse", img:"art/big-room-gray-mouse.png", cost:40, x:0, y:0, h:288 },
-  { id:"Purple Mouse", img:"art/big-room-purple-mouse.png", cost:40, x:0, y:0, h:288 },
+  { id:"Brown Mouse", img:"art/big-room-brown-mouse.png", requires:"Couch", cost:40, x:0, y:0, h:288 },
+  { id:"Gray Mouse", img:"art/big-room-gray-mouse.png",  requires:"Couch", cost:40, x:0, y:0, h:288 },
+  { id:"Purple Mouse", img:"art/big-room-purple-mouse.png", requires:"Dresser", cost:40, x:0, y:0, h:288 },
   { id:"Green Mouse", img:"art/big-room-green-mouse.gif", cost:40, x:0, y:0, h:288 },
-  { id:"Cat Tree", img:"art/big-room-cat-tree.png", cost:400, x:0, y:0, h:288 }
+  { id:"Cat Tree", img:"art/big-room-cat-tree.png", cost:400, x:0, y:0, h:288 },
+  { id:"Yellow Mouse", img:"art/big-room-yellow-mouse.gif", requires:"Cat Tree", cost:50, x:0, y:0, h:288 }
 ];
 save.decor = save.decor || {};
 
@@ -52,14 +53,18 @@ function renderDecor() {
   DECOR.forEach(item => {
     const spot = save.decor[item.id]; // exists once bought
     const img = decorImgs[item.id];
-    img.style.display = spot && spot.shown ? "" : "none";
+    const parent = item.requires && save.decor[item.requires]; // the item, once bought
+    const locked = item.requires && !parent;
+    const parentShown = !item.requires || (parent && parent.shown);
+    img.style.display = spot && spot.shown && parentShown ? "" : "none";
     img.style.left = item.x + "px";
     img.style.top = item.y + "px";
 
     const b = document.createElement("button");
     b.innerHTML = !spot ? `${item.id} ${item.cost} <img src="art/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`
                   : spot.shown ? `Put away ${item.id}` : `Place ${item.id}`;
-    b.disabled = !spot && save.yarn < item.cost;
+    b.disabled = locked || (!spot && save.yarn < item.cost);
+    if (locked) b.textContent = `🔒 ${item.id} (needs ${item.requires})`;
     b.onclick = () => {
       if (spot) spot.shown = !spot.shown;
       else { save.yarn -= item.cost; save.decor[item.id] = { x:item.x, y:item.y, shown:true }; }
