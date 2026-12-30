@@ -31,6 +31,7 @@ const DECOR = [
   { id:"Gray Mouse", img:"art/big-room-gray-mouse.png", cost:40, x:0, y:0, h:288 },
   { id:"Purple Mouse", img:"art/big-room-purple-mouse.png", cost:40, x:0, y:0, h:288 },
   { id:"Green Mouse", img:"art/big-room-green-mouse.gif", cost:40, x:0, y:0, h:288 },
+  { id:"Cat Tree", img:"art/big-room-cat-tree.png", cost:400, x:0, y:0, h:288 }
 ];
 save.decor = save.decor || {};
 
