@@ -55,7 +55,7 @@ function renderDecor() {
     img.style.top = item.y + "px";
 
     const b = document.createElement("button");
-    b.textContent = !spot ? `${item.id} ${item.cost} 🧶`
+    b.innerHTML = !spot ? `${item.id} ${item.cost} <img src="art/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`
                   : spot.shown ? `Put away ${item.id}` : `Place ${item.id}`;
     b.disabled = !spot && save.yarn < item.cost;
     b.onclick = () => {
