@@ -1,8 +1,8 @@
 const HATS = [
-  { id:"bow",    icon:"🎀", img:"art/cat-bow.png", cost:50 },
-  { id:"tophat", icon:"🎩", img:"art/cat-tophat.png", cost:150 },
-  { id:"sprout", icon:"🌱", img:"art/sprout.png", cost:200 },
-  { id:"crown",  icon:"👑", img:"art/cat-crown.png", cost:400 }
+  { id:"bow",    icon:"🎀", img:"art/big-room-bow.png", cost:50 },
+  { id:"tophat", icon:"🎩", img:"art/big-room-tophat.png", cost:150 },
+  { id:"sprout", icon:"🌱", img:"art/big-room-sprout.png", cost:200 },
+  { id:"crown",  icon:"👑", img:"art/big-room-crown.png", cost:400 }
 ];
 const $ = id => document.getElementById(id);
 const save = JSON.parse(localStorage.getItem("catWriter")) ||
@@ -16,21 +16,21 @@ function countWords(text) {
 }
 
 const hatIcon = (hat, size) => hat.img
-  ? `<img src="${hat.img}" alt="${hat.id}" style="height:${120}px; image-rendering:pixelated; vertical-align:middle;">`
+  ? `<img src="${hat.img}" alt="${hat.id}" style="height:${288}px; image-rendering:pixelated; vertical-align:middle;">`
   : hat.icon;
 
 // x and y are the starting spot, h is the height on screen
 const DECOR = [
-  { id:"couch",   img:"art/couch.png",   cost:30, x:0,  y:0, h:288 },
-  { id:"plant", img:"art/dead-plant.png", aliveImg:"art/alive-plant.png", dryMinutes:5, cost:60, x:0, y:0, h:288 },
-  { id:"dresser", img:"art/cat-room-dresser.png", cost:40, x:0, y:0, h:288 },
-  { id:"Yarn Picture", img:"art/picture.png", cost:10, x:0, y:0, h:288 },
-  { id:"Plant Picture", img:"art/picture-two.png", cost:10, x:0, y:0, h:288 },
-  { id:"Mouse Picture", img:"art/picture-three.png", cost:10, x:0, y:0, h:288 },
-  { id:"Brown Mouse", img:"art/mouse-one.png", cost:40, x:0, y:0, h:288 },
-  { id:"Gray Mouse", img:"art/mouse-two.png", cost:40, x:0, y:0, h:288 },
-  { id:"Purple Mouse", img:"art/mouse-three.png", cost:40, x:0, y:0, h:288 },
-  { id:"Green Mouse", img:"art/mouse-four.gif", cost:40, x:0, y:0, h:288 },
+  { id:"couch",   img:"art/big-room-couch.png",   cost:30, x:0,  y:0, h:288 },
+  { id:"plant", img:"art/big-room-dead-plant.png", aliveImg:"art/big-room-alive-plant.png", dryMinutes:5, cost:60, x:0, y:0, h:288 },
+  { id:"dresser", img:"art/big-room-dresser.png", cost:40, x:0, y:0, h:288 },
+  { id:"Yarn Picture", img:"art/big-room-yarn-pic.png", cost:10, x:0, y:0, h:288 },
+  { id:"Plant Picture", img:"art/big-room-plant-pic.png", cost:10, x:0, y:0, h:288 },
+  { id:"Mouse Picture", img:"art/big-room-mouse-pic.png", cost:10, x:0, y:0, h:288 },
+  { id:"Brown Mouse", img:"art/big-room-brown-mouse.png", cost:40, x:0, y:0, h:288 },
+  { id:"Gray Mouse", img:"art/big-room-gray-mouse.png", cost:40, x:0, y:0, h:288 },
+  { id:"Purple Mouse", img:"art/big-room-purple-mouse.png", cost:40, x:0, y:0, h:288 },
+  { id:"Green Mouse", img:"art/big-room-green-mouse.gif", cost:40, x:0, y:0, h:288 },
 ];
 save.decor = save.decor || {};
 
@@ -112,11 +112,11 @@ $("text").oninput = () => {
   // Only pay for progress past your best, so deleting costs nothing
   const count = countWords(save.text);
   if (count > save.best) { save.yarn += count - save.best; save.best = count; }
-  $("catImg").src = "art/cat-walk.gif";
+  $("catImg").src = "art/big-room-cat-walk.gif";
   $("hat").classList.remove("onfloor"); // awake: hat on
   clearTimeout(napTimer);
   napTimer = setTimeout(() => {
-    $("catImg").src = "art/cat-nap.gif";
+    $("catImg").src = "art/big-room-cat-nap.gif";
     $("hat").classList.add("onfloor");    // asleep: hat on floor
   }, 5000);
   render();
@@ -179,7 +179,7 @@ function updateWindow() {
   let time = "night";
   if (hour >= 6 && hour < 17) time = "day";          // 6am to 5pm
   else if (hour >= 17 && hour < 20) time = "evening"; // 5pm to 8pm
-  windowImg.src = `art/window-${time}.gif`;
+  windowImg.src = `art/big-room-window-${time}.gif`;
 }
 
 updateWindow();
