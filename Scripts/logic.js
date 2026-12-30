@@ -31,7 +31,6 @@ const DECOR = [
   { id:"Gray Mouse", img:"art/mouse-two.png", cost:40, x:0, y:0, h:288 },
   { id:"Purple Mouse", img:"art/mouse-three.png", cost:40, x:0, y:0, h:288 },
   { id:"Green Mouse", img:"art/mouse-four.gif", cost:40, x:0, y:0, h:288 },
-
 ];
 save.decor = save.decor || {};
 
@@ -165,3 +164,23 @@ $("download").onclick = () => {
   link.click();
   URL.revokeObjectURL(link.href);
 };
+
+// Window that changes with the time of day
+const windowImg = document.createElement("img");
+windowImg.className = "decor";
+windowImg.alt = "window";
+windowImg.style.left = "0px";
+windowImg.style.top = "0px";
+windowImg.style.height = "288px";
+$("room").prepend(windowImg); // prepend keeps it behind the furniture and cat
+
+function updateWindow() {
+  const hour = new Date().getHours(); // 0 to 23, the visitor's local time
+  let time = "night";
+  if (hour >= 6 && hour < 17) time = "day";          // 6am to 5pm
+  else if (hour >= 17 && hour < 20) time = "evening"; // 5pm to 8pm
+  windowImg.src = `art/window-${time}.gif`;
+}
+
+updateWindow();
+setInterval(updateWindow, 60000); // check again every minute
