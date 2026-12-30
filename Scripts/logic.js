@@ -26,7 +26,8 @@ const DECOR = [
   { id:"Couch", img:"art/couch-art/couch.png", cost:30, x:0, y:0, h:288,
       styles:[
         { name:"Original Couch", img:"art/couch-art/couch.png",     cost:20 },
-        { name:"Royal Pink Couch",      img:"art/couch-art/couch-royal-pink.png", cost:20 }
+        { name:"Royal Pink Couch",      img:"art/couch-art/couch-royal-pink.png", cost:20 },
+        { name:"Royal Blue Couch",      img:"art/couch-art/couch-royal-blue.png", cost:20 }
       ] 
   },
   { id:"Plant", img:"art/plant-art/big-room-dead-plant.png", aliveImg:"art/plant-art/big-room-alive-plant.png", requires:"Dresser", dryMinutes:5, cost:60, x:0, y:0, h:288 },
