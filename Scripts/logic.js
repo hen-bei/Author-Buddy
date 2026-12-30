@@ -1,10 +1,11 @@
 const HATS = [
-  { id:"Bow",    icon:"🎀", img:"art/big-room-bow.png", cost:50 },
-  { id:"Flower", icon:"🌻", img:"art/big-room-flower-hat.png", cost:100 },
-  { id:"Tophat", icon:"🎩", img:"art/big-room-tophat.png", cost:150 },
-  { id:"Sprout", icon:"🌱", img:"art/big-room-sprout.png", cost:200 },
-  { id:"Crown",  icon:"👑", img:"art/big-room-crown.png", cost:400 }
+  { id:"Bow",    icon:"🎀", img:"art/accessories/big-room-bow.png", cost:50 },
+  { id:"Flower", icon:"🌻", img:"art/accessories/big-room-flower-hat.png", cost:100 },
+  { id:"Tophat", icon:"🎩", img:"art/accessories/big-room-tophat.png", cost:150 },
+  { id:"Sprout", icon:"🌱", img:"art/accessories/big-room-sprout.png", cost:200 },
+  { id:"Crown",  icon:"👑", img:"art/accessories/big-room-crown.png", cost:400 }
 ];
+
 const $ = id => document.getElementById(id);
 const save = JSON.parse(localStorage.getItem("catWriter")) ||
   { text:"", best:0, yarn:0, owned:[], wearing:null };
@@ -22,18 +23,23 @@ const hatIcon = (hat, size) => hat.img
 
 // x and y are the starting spot, h is the height on screen
 const DECOR = [
-  { id:"Couch",   img:"art/big-room-couch.png",   cost:30, x:0,  y:0, h:288 },
-  { id:"Plant", img:"art/big-room-dead-plant.png", aliveImg:"art/big-room-alive-plant.png", requires:"Dresser", dryMinutes:5, cost:60, x:0, y:0, h:288 },
-  { id:"Dresser", img:"art/big-room-dresser.png", cost:40, x:0, y:0, h:288 },
-  { id:"Yarn Picture", img:"art/big-room-yarn-pic.png", cost:10, x:0, y:0, h:288 },
-  { id:"Plant Picture", img:"art/big-room-plant-pic.png", cost:10, x:0, y:0, h:288 },
-  { id:"Mouse Picture", img:"art/big-room-mouse-pic.png", cost:10, x:0, y:0, h:288 },
-  { id:"Brown Mouse", img:"art/big-room-brown-mouse.png", requires:"Couch", cost:40, x:0, y:0, h:288 },
-  { id:"Gray Mouse", img:"art/big-room-gray-mouse.png",  requires:"Couch", cost:40, x:0, y:0, h:288 },
-  { id:"Purple Mouse", img:"art/big-room-purple-mouse.png", requires:"Dresser", cost:40, x:0, y:0, h:288 },
-  { id:"Green Mouse", img:"art/big-room-green-mouse.gif", cost:40, x:0, y:0, h:288 },
-  { id:"Cat Tree", img:"art/big-room-cat-tree.png", cost:400, x:0, y:0, h:288 },
-  { id:"Yellow Mouse", img:"art/big-room-yellow-mouse.gif", requires:"Cat Tree", cost:50, x:0, y:0, h:288 }
+  { id:"Couch", img:"art/couch-art/couch.png", cost:30, x:0, y:0, h:288,
+      styles:[
+        { name:"Original Couch", img:"art/couch-art/couch.png",     cost:20 },
+        { name:"Royal Pink Couch",      img:"art/couch-art/couch-royal-pink.png", cost:20 }
+      ] 
+  },
+  { id:"Plant", img:"art/plant-art/big-room-dead-plant.png", aliveImg:"art/plant-art/big-room-alive-plant.png", requires:"Dresser", dryMinutes:5, cost:60, x:0, y:0, h:288 },
+  { id:"Dresser", img:"art/dresser-art/big-room-dresser.png", cost:40, x:0, y:0, h:288 },
+  { id:"Yarn Picture", img:"art/wall-art/big-room-yarn-pic.png", cost:10, x:0, y:0, h:288 },
+  { id:"Plant Picture", img:"art/wall-art/big-room-plant-pic.png", cost:10, x:0, y:0, h:288 },
+  { id:"Mouse Picture", img:"art/wall-art/big-room-mouse-pic.png", cost:10, x:0, y:0, h:288 },
+  { id:"Brown Mouse", img:"art/mice/big-room-brown-mouse.png", requires:"Couch", group:"mice", cost:40, x:0, y:0, h:288 },
+  { id:"Gray Mouse", img:"art/mice/big-room-gray-mouse.png",  requires:"Couch", group:"mice", cost:40, x:0, y:0, h:288 },
+  { id:"Purple Mouse", img:"art/mice/big-room-purple-mouse.png", requires:"Dresser", group:"mice", cost:40, x:0, y:0, h:288 },
+  { id:"Green Mouse", img:"art/mice/big-room-green-mouse.gif", group:"mice", cost:40, x:0, y:0, h:288 },
+  { id:"Cat Tree", img:"art/misc-big-items/big-room-cat-tree.png", cost:400, x:0, y:0, h:288 },
+  { id:"Yellow Mouse", img:"art/mice/big-room-yellow-mouse.gif", requires:"Cat Tree", group:"mice", cost:50, x:0, y:0, h:288 }
 ];
 save.decor = save.decor || {};
 
@@ -48,8 +54,11 @@ DECOR.forEach(item => {
   decorImgs[item.id] = img;
 });
 
+const openStyles = new Set();
+
 function renderDecor() {
   $("decorShop").innerHTML = "";
+  $("miceShop").innerHTML = "";
   DECOR.forEach(item => {
     const spot = save.decor[item.id]; // exists once bought
     const img = decorImgs[item.id];
@@ -61,7 +70,7 @@ function renderDecor() {
     img.style.top = item.y + "px";
 
     const b = document.createElement("button");
-    b.innerHTML = !spot ? `${item.id} ${item.cost} <img src="art/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`
+    b.innerHTML = !spot ? `${item.id} ${item.cost} <img src="art/misc-small/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`
                   : spot.shown ? `Put away ${item.id}` : `Place ${item.id}`;
     b.disabled = locked || (!spot && save.yarn < item.cost);
     if (locked) b.textContent = `🔒 ${item.id} (needs ${item.requires})`;
@@ -70,7 +79,38 @@ function renderDecor() {
       else { save.yarn -= item.cost; save.decor[item.id] = { x:item.x, y:item.y, shown:true }; }
       render();
     };
-    $("decorShop").appendChild(b);
+    
+    $(item.group === "mice" ? "miceShop" : "decorShop").appendChild(b);
+
+    if (item.styles && spot) {
+      spot.ownedStyles = spot.ownedStyles || [item.styles[0].img];
+      spot.style = spot.style || item.styles[0].img;
+      img.src = spot.style;
+
+      const menu = document.createElement("details");
+      menu.innerHTML = `<summary>🎨 ${item.id} styles</summary>`;
+      menu.open = openStyles.has(item.id);
+      menu.ontoggle = () => {
+        if (!menu.isConnected) return;
+        menu.open ? openStyles.add(item.id) : openStyles.delete(item.id);
+      };
+      $("decorShop").appendChild(menu);
+
+      item.styles.forEach(style => {
+        const owned = spot.ownedStyles.includes(style.img);
+        const s = document.createElement("button");
+        s.textContent = spot.style === style.img ? `✅ ${style.name}`
+                      : owned ? `Use ${style.name}`
+                      : `${style.name} ${style.cost} 🧶`;
+        s.disabled = spot.style === style.img || (!owned && save.yarn < style.cost);
+        s.onclick = () => {
+          if (!owned) { save.yarn -= style.cost; spot.ownedStyles.push(style.img); }
+          spot.style = style.img;
+          render();
+        };
+        menu.appendChild(s);
+      });
+    }
 
     if (item.aliveImg) {
       const timeLeft = spot && spot.wateredAt
@@ -95,14 +135,14 @@ function renderDecor() {
 function render() {
   renderDecor();
   localStorage.setItem("catWriter", JSON.stringify(save));
-  $("stats").innerHTML = `${countWords(save.text)} words · ${save.yarn} <img src="art/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`;
+  $("stats").innerHTML = `${countWords(save.text)} words · ${save.yarn} <img src="art/misc-small/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`;
   const worn = HATS.find(h => h.id === save.wearing);
   $("hat").innerHTML = worn ? hatIcon(worn, 45) : "";
   $("shop").innerHTML = "";
   HATS.forEach(hat => {
     const owned = save.owned.includes(hat.id);
     const b = document.createElement("button");
-    b.innerHTML = owned ? `Wear ${hat.icon}` : `${hat.icon} ${hat.cost} <img src="art/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`;
+    b.innerHTML = owned ? `Wear ${hat.icon}` : `${hat.icon} ${hat.cost} <img src="art/misc-small/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`;
     b.disabled = !owned && save.yarn < hat.cost;
     b.onclick = () => {
       if (!owned) { save.yarn -= hat.cost; save.owned.push(hat.id); }
@@ -119,11 +159,11 @@ $("text").oninput = () => {
   // Only pay for progress past your best, so deleting costs nothing
   const count = countWords(save.text);
   if (count > save.best) { save.yarn += count - save.best; save.best = count; }
-  $("catImg").src = "art/big-room-cat-walk.gif";
+  $("catImg").src = "art/cat-files/big-room-cat-walk.gif";
   $("hat").classList.remove("onfloor"); // awake: hat on
   clearTimeout(napTimer);
   napTimer = setTimeout(() => {
-    $("catImg").src = "art/big-room-cat-nap.gif";
+    $("catImg").src = "art/cat-files/big-room-cat-nap.gif";
     $("hat").classList.add("onfloor");    // asleep: hat on floor
   }, 5000);
   render();
@@ -137,7 +177,7 @@ $("newPage").onclick = () => {
 };
 
 // Music: on by default, loops an audio file
-const song = new Audio("art/lofiBeat.mp3");
+const song = new Audio("art/music/lofiBeat.mp3");
 song.loop = true;
 song.volume = 0.4; // 0 to 1
 let musicOn = localStorage.getItem("musicOn") !== "no";
@@ -186,7 +226,7 @@ function updateWindow() {
   let time = "night";
   if (hour >= 6 && hour < 17) time = "day";          // 6am to 5pm
   else if (hour >= 17 && hour < 20) time = "evening"; // 5pm to 8pm
-  windowImg.src = `art/big-room-window-${time}.gif`;
+  windowImg.src = `art/windows/big-room-window-${time}.gif`;
 }
 
 updateWindow();
