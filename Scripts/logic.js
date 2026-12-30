@@ -1,8 +1,9 @@
 const HATS = [
-  { id:"bow",    icon:"🎀", img:"art/big-room-bow.png", cost:50 },
-  { id:"tophat", icon:"🎩", img:"art/big-room-tophat.png", cost:150 },
-  { id:"sprout", icon:"🌱", img:"art/big-room-sprout.png", cost:200 },
-  { id:"crown",  icon:"👑", img:"art/big-room-crown.png", cost:400 }
+  { id:"Bow",    icon:"🎀", img:"art/big-room-bow.png", cost:50 },
+  { id:"Flower", icon:"🌻", img:"art/big-room-flower-hat.png", cost:100 },
+  { id:"Tophat", icon:"🎩", img:"art/big-room-tophat.png", cost:150 },
+  { id:"Sprout", icon:"🌱", img:"art/big-room-sprout.png", cost:200 },
+  { id:"Crown",  icon:"👑", img:"art/big-room-crown.png", cost:400 }
 ];
 const $ = id => document.getElementById(id);
 const save = JSON.parse(localStorage.getItem("catWriter")) ||
