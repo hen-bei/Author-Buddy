@@ -27,10 +27,13 @@ const DECOR = [
       styles:[
         { name:"Original Couch", img:"art/couch-art/couch.png",     cost:20 },
         { name:"Royal Pink Couch",      img:"art/couch-art/couch-royal-pink.png", cost:20 },
-        { name:"Royal Blue Couch",      img:"art/couch-art/couch-royal-blue.png", cost:20 }
+        { name:"Royal Blue Couch",      img:"art/couch-art/couch-royal-blue.png", cost:20 },
+        { name:"Red Couch", img:"art/couch-art/couch-red.png", cost:20 },
+        { name:"Prussian Blue Couch", img:"art/couch-art/couch-prussian-blue.png", cost:20 }
       ] 
   },
   { id:"Plant", img:"art/plant-art/big-room-dead-plant.png", aliveImg:"art/plant-art/big-room-alive-plant.png", requires:"Dresser", dryMinutes:5, cost:60, x:0, y:0, h:288 },
+  { id:"End Table", img:"art/misc-big-items/flower-alive.png", cost:100, x:0, y:0, h:288 },
   { id:"Dresser", img:"art/dresser-art/big-room-dresser.png", cost:40, x:0, y:0, h:288 },
   { id:"Yarn Picture", img:"art/wall-art/big-room-yarn-pic.png", cost:10, x:0, y:0, h:288 },
   { id:"Plant Picture", img:"art/wall-art/big-room-plant-pic.png", cost:10, x:0, y:0, h:288 },
@@ -39,8 +42,13 @@ const DECOR = [
   { id:"Gray Mouse", img:"art/mice/big-room-gray-mouse.png",  requires:"Couch", group:"mice", cost:40, x:0, y:0, h:288 },
   { id:"Purple Mouse", img:"art/mice/big-room-purple-mouse.png", requires:"Dresser", group:"mice", cost:40, x:0, y:0, h:288 },
   { id:"Green Mouse", img:"art/mice/big-room-green-mouse.gif", group:"mice", cost:40, x:0, y:0, h:288 },
-  { id:"Cat Tree", img:"art/misc-big-items/big-room-cat-tree.png", cost:400, x:0, y:0, h:288 },
-  { id:"Yellow Mouse", img:"art/mice/big-room-yellow-mouse.gif", requires:"Cat Tree", group:"mice", cost:50, x:0, y:0, h:288 }
+  { id:"Big Item", img:"art/misc-big-items/big-room-cat-tree.png", cost:400, x:0, y:0, h:288,
+    styles:[
+      { name:"Cat Tree", img:"art/misc-big-items/big-room-cat-tree.png", cost:0 },
+      { name:"Big Plant", img:"art/misc-big-items/big-plant.png", cost:0 }
+    ]
+   },
+  { id:"Yellow Mouse", img:"art/mice/big-room-yellow-mouse.gif", requires:"Big Item", group:"mice", cost:50, x:0, y:0, h:288 }
 ];
 save.decor = save.decor || {};
 
