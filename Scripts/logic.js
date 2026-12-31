@@ -45,10 +45,14 @@ const DECOR = [
   { id:"Big Item", img:"art/misc-big-items/big-room-cat-tree.png", cost:400, x:0, y:0, h:288,
     styles:[
       { name:"Cat Tree", img:"art/misc-big-items/big-room-cat-tree.png", cost:0 },
-      { name:"Big Plant", img:"art/misc-big-items/big-plant.png", cost:0 }
+      { name:"Big Plant", img:"art/misc-big-items/big-plant.png", cost:0 },
+      { name:"Holiday Tree", img:"art/misc-big-items/holiday-tree.png", cost:0 },
+      { name:"Cherry Tree", img:"art/misc-big-items/art-deco-vase.png", cost:0 },
+      { name:"Bookshelf", img:"art/misc-big-items/book-shelf.png", cost:0 }
     ]
    },
-  { id:"Yellow Mouse", img:"art/mice/big-room-yellow-mouse.gif", requires:"Big Item", group:"mice", cost:50, x:0, y:0, h:288 }
+  { id:"Yellow Mouse", img:"art/mice/big-room-yellow-mouse.gif", requires:"Big Item", group:"mice", cost:50, x:0, y:0, h:288 },
+  { id:"Bed", img:"art/bed-art/bed-pink.png", cost:50, x:0, y:0, h:288 }
 ];
 save.decor = save.decor || {};
 
