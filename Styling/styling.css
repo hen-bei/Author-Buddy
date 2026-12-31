@@ -16,7 +16,7 @@ left: 0px;    /* bigger moves right, negative moves left */
 }   
 #hat.onfloor {
 top: auto;
-bottom: 0;          /* bigger lifts it up */
+bottom: -50px;          /* bigger lifts it up */
 left: 30%;         /* smaller moves it toward the cat */
 right: auto;
 transform: rotate(-15deg);   /* slight tilt, as if dropped */
