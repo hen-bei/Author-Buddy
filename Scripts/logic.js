@@ -160,7 +160,7 @@ $("text").oninput = () => {
   // Only pay for progress past your best, so deleting costs nothing
   const count = countWords(save.text);
   if (count > save.best) { save.yarn += count - save.best; save.best = count; }
-  $("catImg").src = "art/cat-files/big-room-cat-walk.gif";
+  $("catImg").src = "art/cat-files/cheese-cat.gif";
   $("hat").classList.remove("onfloor"); // awake: hat on
   clearTimeout(napTimer);
   napTimer = setTimeout(() => {
@@ -242,21 +242,26 @@ const WALLS = [
   { name:"Roses", img:"art/backgrounds/rose-back.png" }
 ];
 
-WALLS.forEach(wall => $("wallPicker").add(new Option(wall.name, wall.name)));
+function renderWalls() {
+  const current = WALLS.find(w => w.name === save.wall) || WALLS[0];
+  $("room").style.backgroundImage = `url("${current.img}")`;
 
-function showWall() {
-  const wall = WALLS.find(w => w.name === save.wall) || WALLS[0];
-  $("wallPicker").value = wall.name;
-  $("room").style.backgroundImage = `url("${wall.img}")`;
+  $("wallShop").innerHTML = "";
+  WALLS.forEach(wall => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = wall === current ? `✅ ${wall.name}` : wall.name;
+    b.disabled = wall === current;
+    b.onclick = () => {
+      save.wall = wall.name;
+      renderWalls();
+      render(); // saves the choice
+    };
+    $("wallShop").appendChild(b);
+  });
 }
 
-$("wallPicker").onchange = () => {
-  save.wall = $("wallPicker").value;
-  showWall();
-  render(); // saves the choice
-};
-
-showWall();
+renderWalls();
 
 // dark mode for the text box
 function showTheme() {
@@ -271,3 +276,33 @@ $("darkToggle").onclick = () => {
 };
 
 showTheme();
+
+// cat color dropdown
+const CATS = [
+  { name:"Cheese", img: $("catImg").getAttribute("src") }, // your current cat
+  { name:"Black",    img:"art/cat-files/black-cat.gif" },
+  { name:"Brown",    img:"art/cat-files/brown-cat.gif" },
+  { name:"Tuxedo",    img:"art/cat-files/tux-cat.gif" },
+  { name:"Gray",    img:"art/cat-files/gray-cat.gif" },
+];
+
+function renderCats() {
+  const current = CATS.find(c => c.name === save.catColor) || CATS[0];
+  $("catImg").src = current.img;
+
+  $("catShop").innerHTML = "";
+  CATS.forEach(cat => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = cat === current ? `✅ ${cat.name}` : cat.name;
+    b.disabled = cat === current;
+    b.onclick = () => {
+      save.catColor = cat.name;
+      renderCats();
+      render(); // saves the choice
+    };
+    $("catShop").appendChild(b);
+  });
+}
+
+renderCats();

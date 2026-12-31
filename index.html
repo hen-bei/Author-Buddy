@@ -8,13 +8,21 @@
 <body>
   <h1>Let's Write!</h1>
   <div id="room">
-    <div id="cat"><div id="face"><img id="catImg" src="art/cat-files/big-room-cat-walk.gif" alt="cat"></div><div id="hat"></div></div>
+    <div id="cat"><div id="face"><img id="catImg" src="art/cat-files/cheese-cat.gif" alt="cat"></div><div id="hat"></div></div>
   </div>
   <p id="stats"></p>
   <button id="darkToggle" type="button"></button>
   <textarea id="text" placeholder="Write anything..."></textarea>
   <div class="shops">
-    <label>🖌️ Wall <select id="wallPicker"></select></label>
+    <details class="menu">
+      <summary>🖌️ Wall</summary>
+      <div id="wallShop"></div>
+    </details>
+
+    <details class="menu">
+      <summary>🐱 Cat color</summary>
+      <div id="catShop"></div>
+    </details>
 
     <details class="menu">
       <summary>🎀 Accessories</summary>
