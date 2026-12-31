@@ -239,6 +239,7 @@ const WALLS = [
   { name:"Blue",     img:"art/backgrounds/blue-back.png" },
   { name:"Stripes",  img:"art/backgrounds/stripe-back.png" },
   { name:"White",     img:"art/backgrounds/white-back.png" },
+  { name:"Roses", img:"art/backgrounds/rose-back.png" }
 ];
 
 WALLS.forEach(wall => $("wallPicker").add(new Option(wall.name, wall.name)));
