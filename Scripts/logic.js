@@ -232,3 +232,41 @@ function updateWindow() {
 
 updateWindow();
 setInterval(updateWindow, 60000); // check again every minute
+
+// free wall colors and patterns
+const WALLS = [
+  { name:"Original", img:"art/backgrounds/cat-room-background-large.png" },
+  { name:"Blue",     img:"art/backgrounds/blue-back.png" },
+  { name:"Stripes",  img:"art/backgrounds/stripe-back.png" },
+  { name:"White",     img:"art/backgrounds/white-back.png" },
+];
+
+WALLS.forEach(wall => $("wallPicker").add(new Option(wall.name, wall.name)));
+
+function showWall() {
+  const wall = WALLS.find(w => w.name === save.wall) || WALLS[0];
+  $("wallPicker").value = wall.name;
+  $("room").style.backgroundImage = `url("${wall.img}")`;
+}
+
+$("wallPicker").onchange = () => {
+  save.wall = $("wallPicker").value;
+  showWall();
+  render(); // saves the choice
+};
+
+showWall();
+
+// dark mode for the text box
+function showTheme() {
+  document.querySelector("textarea").classList.toggle("dark", !!save.dark);
+  $("darkToggle").textContent = save.dark ? "☀️ Light paper" : "🌙 Dark paper";
+}
+
+$("darkToggle").onclick = () => {
+  save.dark = !save.dark;
+  showTheme();
+  render(); // saves the choice
+};
+
+showTheme();

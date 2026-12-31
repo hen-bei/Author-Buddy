@@ -33,8 +33,120 @@ left: 0;
 .decor { position:absolute; z-index:1; pointer-events:none; image-rendering:pixelated; }
 .menu { margin:8px auto; max-width:320px; background:#40384f; border-radius:8px; }
 .menu summary { padding:10px; cursor:pointer; }
+.menu { background: transparent; }
+
+.menu summary {
+  list-style: none;              /* hides the default triangle */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #6b3f4f;
+  background: #ffe4ec;
+  border: 3px solid #e89ab0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #e89ab0;
+}
+.menu summary::-webkit-details-marker { display: none; }
+
+/* paw on the right */
+.menu summary::after {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23c9607e'%3E%3Cellipse cx='10' cy='14' rx='5' ry='4'/%3E%3Ccircle cx='3.5' cy='9' r='2.2'/%3E%3Ccircle cx='7.5' cy='5' r='2.2'/%3E%3Ccircle cx='12.5' cy='5' r='2.2'/%3E%3Ccircle cx='16.5' cy='9' r='2.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 0.2s;
+}
+
+/* paw tilts when open */
+.menu[open] > summary::after,
+.menu details[open] > summary::after { transform: rotate(25deg); }
+
+.menu summary:hover { background: #ffd3e0; }
+
+.menu summary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #e89ab0;
+}
+
+
 #shop, #decorShop, #miceShop { max-height:200px; overflow-y:auto; padding:4px; }
 .shops { display:flex; gap:8px; justify-content:center; align-items:flex-start; max-width:600px; margin:8px auto; }
 .shops .menu { flex:1; min-width:0; margin:0; }
 #room img[src$="big-room-dead-plant.png"],
 #room img[src$="big-room-alive-plant.png"] { z-index:3; }
+#wallPicker {
+  appearance: none;
+  font: inherit;
+  color: #6b3f4f;
+  background-color: #ffe4ec;
+  border: 3px solid #e89ab0;
+  border-radius: 999px;
+  padding: 6px 36px 6px 14px;
+  margin-left: 6px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #e89ab0;
+  /* paw instead of the default arrow */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23c9607e'%3E%3Cellipse cx='10' cy='14' rx='5' ry='4'/%3E%3Ccircle cx='3.5' cy='9' r='2.2'/%3E%3Ccircle cx='7.5' cy='5' r='2.2'/%3E%3Ccircle cx='12.5' cy='5' r='2.2'/%3E%3Ccircle cx='16.5' cy='9' r='2.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px;
+}
+
+#wallPicker:hover { background-color: #ffd3e0; }
+
+#wallPicker:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #e89ab0;
+}
+
+.shops, textarea {
+  width: 100%;
+  max-width: 864px;       /* same as your #room width */
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+textarea { 
+  display: block; 
+  border-style: solid;
+  border-width: 3px;
+  border-color: #e89ab0;
+  border-radius: 8px;
+
+}
+
+.shops .menu {
+  flex: 1;
+  min-width: 0;
+  max-width: none;         /* lets each dropdown stretch */
+}
+
+textarea.dark {
+  background: #2f2a3d;
+  color: #f4eee4;
+  caret-color: #ffb6cb;
+}
+textarea.dark::placeholder { color: #a99fb8; }
+
+#darkToggle {
+  font: inherit;
+  color: #6b3f4f;
+  background: #ffe4ec;
+  border: 3px solid #e89ab0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  box-shadow: 0 3px 0 #e89ab0;
+}
+#darkToggle:hover { background: #ffd3e0; }
+#darkToggle:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #e89ab0;
+}
+
+#darkToggle { margin-bottom: 14px; }
