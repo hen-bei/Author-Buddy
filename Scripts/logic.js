@@ -160,11 +160,11 @@ $("text").oninput = () => {
   // Only pay for progress past your best, so deleting costs nothing
   const count = countWords(save.text);
   if (count > save.best) { save.yarn += count - save.best; save.best = count; }
-  $("catImg").src = "art/cat-files/cheese-cat.gif";
+  $("catImg").src = currentCat().img;
   $("hat").classList.remove("onfloor"); // awake: hat on
   clearTimeout(napTimer);
   napTimer = setTimeout(() => {
-    $("catImg").src = "art/cat-files/big-room-cat-nap.gif";
+    $("catImg").src = currentCat().nap;   
     $("hat").classList.add("onfloor");    // asleep: hat on floor
   }, 5000);
   render();
@@ -279,15 +279,19 @@ showTheme();
 
 // cat color dropdown
 const CATS = [
-  { name:"Cheese", img: $("catImg").getAttribute("src") }, // your current cat
-  { name:"Black",    img:"art/cat-files/black-cat.gif" },
-  { name:"Brown",    img:"art/cat-files/brown-cat.gif" },
-  { name:"Tuxedo",    img:"art/cat-files/tux-cat.gif" },
-  { name:"Gray",    img:"art/cat-files/gray-cat.gif" },
+  { name:"Cheese", img: "art/cat-files/cheese-cat.gif", nap: "art/cat-files/cheese-nap.gif"},
+  { name:"Black",    img:"art/cat-files/black-cat.gif", nap: "art/cat-files/black-nap.gif" },
+  { name:"Brown",    img:"art/cat-files/brown-cat.gif", nap: "art/cat-files/brown-nap.gif" },
+  { name:"Tuxedo",    img:"art/cat-files/tux-cat.gif", nap: "art/cat-files/tux-nap.gif" },
+  { name:"Gray",    img:"art/cat-files/gray-cat.gif", nap: "art/cat-files/gray-nap.gif" },
 ];
 
+function currentCat() {
+  return CATS.find(c => c.name === save.catColor) || CATS[0];
+}
+
 function renderCats() {
-  const current = CATS.find(c => c.name === save.catColor) || CATS[0];
+  const current = currentCat();
   $("catImg").src = current.img;
 
   $("catShop").innerHTML = "";
