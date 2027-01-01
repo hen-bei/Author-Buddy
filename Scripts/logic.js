@@ -246,7 +246,7 @@ function updateWindow() {
   let time = "night";
   if (hour >= 6 && hour < 17) time = "day";          // 6am to 5pm
   else if (hour >= 17 && hour < 20) time = "evening"; // 5pm to 8pm
-  windowImg.src = `art/windows/big-room-window-${time}.gif`;
+  windowImg.src = `art/windows/window-${time}.gif`;
 }
 
 updateWindow();
