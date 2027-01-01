@@ -47,16 +47,16 @@ const DECOR = [
       { name:"Cat Tree", img:"art/misc-big-items/big-room-cat-tree.png", cost:0 },
       { name:"Big Plant", img:"art/misc-big-items/big-plant.png", cost:0 },
       { name:"Holiday Tree", img:"art/misc-big-items/holiday-tree.png", cost:0 },
-      { name:"Cherry Tree", img:"art/misc-big-items/art-deco-vase.png", cost:0 },
+      { name:"Cherry Tree", img:"art/misc-big-items/cherry-tree.png", cost:0 },
       { name:"Bookshelf", img:"art/misc-big-items/book-shelf.png", cost:0 }
     ]
    },
   { id:"Yellow Mouse", img:"art/mice/big-room-yellow-mouse.gif", requires:"Big Item", group:"mice", cost:50, x:0, y:0, h:288 },
   { id:"Bed", img:"art/bed-art/bed-pink.png", cost:50, x:0, y:0, h:288, styles:[
+    { name:"Pink Bed", img:"art/bed-art/bed-pink.png", cost:0 },
     { name:"Blue Bed", img:"art/bed-art/bed-blue.png", cost:0 },
     { name:"Green Bed", img:"art/bed-art/bed-green.png", cost:0 },
     { name:"Red Bed", img:"art/bed-art/bed-red.png", cost:0 },
-    { name:"Pink Bed", img:"art/bed-art/bed-pink.png", cost:0 },
     { name:"Mint Bed", img:"art/bed-art/bed-mint.png", cost:0 }
   ] }
 
@@ -329,3 +329,45 @@ function renderCats() {
 }
 
 renderCats();
+
+
+// word goal
+(() => {
+  const input = $("goalInput");
+  input.value = localStorage.getItem("wordGoal") || 250;
+
+  const getGoal = () => Math.max(1, Math.floor(Number(input.value)) || 1);
+  const getBonus = () => Math.floor(getGoal() / 5); // 250 words = 50 bonus yarn
+  const claimedToday = () => save.goalDay === new Date().toDateString();
+
+  function updateGoal() {
+    const words = countWords(save.text);
+    const goal = getGoal();
+    const percent = Math.min(100, words / goal * 100);
+
+    $("goalFill").style.width = percent + "%";
+    $("goalCat").style.left = percent + "%";
+
+    let message = `${words} / ${goal} words`;
+    if (percent === 100) message = `🎉 Goal reached! ${words} words`;
+    message += claimedToday() ? " · daily bonus collected ✅" : ` · bonus: ${getBonus()} <img src="art/misc-small/yarn.png" alt="yarn" style="height:24px; image-rendering:pixelated; vertical-align:middle;">`;
+    $("goalText").innerHTML = message;
+  }
+
+  $("text").addEventListener("input", () => {
+    if (!claimedToday() && countWords(save.text) >= getGoal()) {
+      save.yarn += getBonus();
+      save.goalDay = new Date().toDateString();
+      render(); // shows and saves the new yarn
+    }
+    updateGoal();
+  });
+
+  input.addEventListener("input", () => {
+    localStorage.setItem("wordGoal", input.value);
+    updateGoal();
+  });
+
+  $("newPage").addEventListener("click", updateGoal); // empties the bar
+  updateGoal();
+})();
