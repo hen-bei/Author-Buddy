@@ -52,7 +52,14 @@ const DECOR = [
     ]
    },
   { id:"Yellow Mouse", img:"art/mice/big-room-yellow-mouse.gif", requires:"Big Item", group:"mice", cost:50, x:0, y:0, h:288 },
-  { id:"Bed", img:"art/bed-art/bed-pink.png", cost:50, x:0, y:0, h:288 }
+  { id:"Bed", img:"art/bed-art/bed-pink.png", cost:50, x:0, y:0, h:288, styles:[
+    { name:"Blue Bed", img:"art/bed-art/bed-blue.png", cost:0 },
+    { name:"Green Bed", img:"art/bed-art/bed-green.png", cost:0 },
+    { name:"Red Bed", img:"art/bed-art/bed-red.png", cost:0 },
+    { name:"Pink Bed", img:"art/bed-art/bed-pink.png", cost:0 },
+    { name:"Mint Bed", img:"art/bed-art/bed-mint.png", cost:0 }
+  ] }
+
 ];
 save.decor = save.decor || {};
 
