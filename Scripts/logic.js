@@ -285,7 +285,7 @@ renderWalls();
 // dark mode for the text box
 function showTheme() {
   document.querySelector("textarea").classList.toggle("dark", !!save.dark);
-  $("darkToggle").textContent = save.dark ? "☀️ Light paper" : "🌙 Dark paper";
+  $("darkToggle").textContent = save.dark ? "Light paper" : "Dark paper";
 }
 
 $("darkToggle").onclick = () => {
@@ -398,11 +398,54 @@ renderCats();
     raining = on;
     rainWindow.style.display = on ? "" : "none";
     windowImg.style.display = on ? "none" : ""; // swap the windows
-    button.textContent = on ? "🌧️ Rain: on" : "🌧️ Rain: off";
+    button.textContent = on ? "Rain: on" : "Rain: off";
     if (on) rainSound.play().catch(() => {});
     else rainSound.pause();
   }
 
   button.onclick = () => setRain(!raining);
   setRain(false);
+})();
+
+// cute icons
+(() => {
+  const svg = shapes =>
+    "data:image/svg+xml," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ff9fbb" stroke="#6b3f4f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>`);
+
+  const icons = {
+    // paper with a moon
+    darkToggle: `<path fill="#fff" d="M5 2h10l4 4v16H5z"/><path d="M13 9a5 5 0 1 0 3 8 4 4 0 0 1-3-8z"/>`,
+    // music note
+    music: `<path fill="none" d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>`,
+    // new page with a heart
+    newPage: `<path fill="#fff" d="M5 2h10l4 4v16H5z"/><path d="M12 18l-4-4c-2-3 2-5 4-2 2-3 6-1 4 2z"/>`,
+    // rain cloud
+    rainButton: `<path d="M7 15a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z"/><path stroke="#5aa9d6" d="M8 18l-1 3M13 18l-1 3M18 18l-1 3"/>`,
+    // paint roller
+    wallShop: `<rect x="3" y="3" width="15" height="7" rx="2"/><path fill="none" d="M18 6h3v7h-9v3"/><rect x="10" y="16" width="4" height="6" rx="1"/>`,
+    // cat face
+    catShop: `<path d="M4 11V3l5 4h6l5-4v8c2 5-2 10-8 10S2 16 4 11z"/><path fill="none" d="M9 12v1M15 12v1M10 16l2 1 2-1"/>`,
+    // bow
+    shop: `<path d="M12 11C8 5 2 4 3 11s5 5 9 1c4 4 8 6 9-1s-5-6-9 0z"/><path fill="none" d="M11 14l-3 7M13 14l3 7"/><circle cx="12" cy="12" r="2.5"/>`,
+    // potted plant
+    decorShop: `<path fill="#a8d8a0" d="M12 13C5 13 4 8 4 6c6 0 8 3 8 7zM12 13c0-7 3-10 8-10 0 5-2 10-8 10z"/><path d="M6 13h12l-2 9H8z"/>`,
+    // mouse
+    miceShop: `<path fill="none" d="M18 17c5 0 4 5-1 4"/><path d="M3 18c1-8 16-10 16 0z"/><circle cx="11" cy="10" r="3.5"/><path d="M6 15v.5"/>`
+  };
+
+  const style = document.createElement("style");
+  document.head.append(style);
+
+  for (const [id, shapes] of Object.entries(icons)) {
+    if (id.endsWith("hop")) { // dropdowns
+      const img = new Image(22, 22);
+      img.src = svg(shapes);
+      img.alt = "";
+      img.style.cssText = "vertical-align:middle; margin-right:6px";
+      $(id).parentElement.querySelector("summary").prepend(img);
+    } else { // buttons
+      style.textContent += `#${id}::before { content:""; display:inline-block; width:22px; height:22px; margin-right:6px; vertical-align:middle; background:url("${svg(shapes)}") center/contain no-repeat; }`;
+    }
+  }
 })();
