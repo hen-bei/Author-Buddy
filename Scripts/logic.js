@@ -371,3 +371,38 @@ renderCats();
   $("newPage").addEventListener("click", updateGoal); // empties the bar
   updateGoal();
 })();
+
+// rain
+(() => {
+  const rainWindow = document.createElement("img");
+  rainWindow.src = "art/windows/window-rain.gif";
+  rainWindow.id = "rainWindow";
+  rainWindow.alt = "rainy window";
+  rainWindow.className = "decor";   // same setup as the other window
+  rainWindow.style.left = "0px";
+  rainWindow.style.top = "0px";
+  rainWindow.style.height = "288px";
+  windowImg.after(rainWindow);      // above the window, behind the furniture
+
+  const rainSound = new Audio("art/music/rain.mp3");
+  rainSound.loop = true;
+  rainSound.volume = 0.4; // 0 to 1
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "rainButton";
+  $("toggles").append(button);
+
+  let raining = false;
+  function setRain(on) {
+    raining = on;
+    rainWindow.style.display = on ? "" : "none";
+    windowImg.style.display = on ? "none" : ""; // swap the windows
+    button.textContent = on ? "🌧️ Rain: on" : "🌧️ Rain: off";
+    if (on) rainSound.play().catch(() => {});
+    else rainSound.pause();
+  }
+
+  button.onclick = () => setRain(!raining);
+  setRain(false);
+})();
