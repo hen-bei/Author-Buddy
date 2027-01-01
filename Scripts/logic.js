@@ -453,3 +453,27 @@ renderCats();
     }
   }
 })();
+
+// cute checkmark
+(() => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path fill="#ff9fbb" stroke="#6b3f4f" stroke-width="1.6" d="M12 22C5 17 2 13 2 8.500C2 2 10 1 12 6c2-5 10-4 10 2.500C22 13 19 17 12 22z"/><path fill="none" stroke="#fff" stroke-width="2.8" d="M7.500 11.500l3 3 6-6"/></svg>`;
+
+  const style = document.createElement("style");
+  style.textContent = `.checked::before { content:""; display:inline-block; width:20px; height:20px; margin-right:6px; vertical-align:middle; background:url("data:image/svg+xml,${encodeURIComponent(svg)}") center/contain no-repeat; }`;
+  document.head.append(style);
+
+  function swapChecks() {
+    document.querySelectorAll("button").forEach(button => {
+      button.childNodes.forEach(node => {
+        if (node.nodeType === 3 && /[✅✓✔]/.test(node.textContent)) {
+          node.textContent = node.textContent.replace(/[✅✓✔]\uFE0F?\s*/g, "");
+          button.classList.add("checked");
+        }
+      });
+    });
+  }
+
+  // run again whenever a dropdown redraws
+  new MutationObserver(swapChecks).observe(document.body, { childList:true, subtree:true });
+  swapChecks();
+})();
