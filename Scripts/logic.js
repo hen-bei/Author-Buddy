@@ -58,7 +58,11 @@ const DECOR = [
     { name:"Green Bed", img:"art/bed-art/bed-green.png", cost:0 },
     { name:"Red Bed", img:"art/bed-art/bed-red.png", cost:0 },
     { name:"Mint Bed", img:"art/bed-art/bed-mint.png", cost:0 }
-  ] }
+  ] },
+  { id:"String Lights", img:"art/wall-art/fairy-lights.png", cost:30, x:0, y:0, h:288, styles:[
+    { name:"Fairy Lights", img:"art/wall-art/fairy-lights.png", cost:0 },
+    { name:"Holiday Lights", img:"art/wall-art/holiday-lights.png", cost:0 }
+  ] },
 
 ];
 save.decor = save.decor || {};
