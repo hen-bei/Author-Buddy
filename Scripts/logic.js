@@ -63,6 +63,13 @@ const DECOR = [
     { name:"Fairy Lights", img:"art/wall-art/fairy-lights.png", cost:0 },
     { name:"Holiday Lights", img:"art/wall-art/holiday-lights.png", cost:0 }
   ] },
+  { id:"Light", img:"art/light-art/lamp-green.png", cost:1, x:0, y:0, h:288, styles:[
+    { name:"Green Lamp", img:"art/light-art/lamp-green.png", cost:0 },
+    { name:"Sconce", img:"art/light-art/sconce.png", cost:50 },
+    { name:"Pink Lamp", img:"art/light-art/lamp-pink.png", cost:0 },
+    { name:"Blue Lamp", img:"art/light-art/lamp-blue.png", cost:0 },
+    { name:"Purple Lamp", img:"art/light-art/lamp-purple.png", cost:0 }
+  ] },
 
 ];
 save.decor = save.decor || {};
