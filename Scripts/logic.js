@@ -484,3 +484,39 @@ renderCats();
   new MutationObserver(swapChecks).observe(document.body, { childList:true, subtree:true });
   swapChecks();
 })();
+
+// cute side drawer
+(() => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "purrBtn";
+  btn.textContent = "☰";
+  btn.setAttribute("aria-label", "Open shop");
+
+  const drawer = document.createElement("aside");
+  drawer.id = "purrDrawer";
+
+  const sections = {
+    "Room": ["wallShop", "decorShop", "miceShop"],
+    "Cat": ["catShop", "shop"]
+  };
+
+  for (const [title, ids] of Object.entries(sections)) {
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    drawer.append(heading);
+
+    ids.forEach(id => {
+      const menu = document.getElementById(id)?.closest(".menu");
+      if (menu) drawer.append(menu);
+      else console.warn("Drawer couldn't find:", id);
+    });
+  }
+
+  document.body.append(btn, drawer);
+
+  btn.onclick = () => {
+    const open = drawer.classList.toggle("open");
+    btn.textContent = open ? "✖" : "☰";
+  };
+})();
